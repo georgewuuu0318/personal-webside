@@ -75,7 +75,7 @@ const blocks = field('內容區塊', 'blocks', 'list', {
 const commonContent = [
   field('標題', 'title'),
   field('摘要', 'description', 'text', optional),
-  field('公開顯示', 'published', 'boolean', { default: false }),
+  field('公開顯示', 'published', 'boolean', { ...optional, default: false }),
   blocks,
   field('補充內文', 'body', 'markdown', optional),
 ];
@@ -103,7 +103,7 @@ export const config = {
       field('封面', 'cover', 'image', optional),
       field('封面替代文字', 'coverAlt', 'string', optional),
       ...imagePresentation('cover'),
-      field('置頂', 'pinned', 'boolean', { default: false }),
+      field('置頂', 'pinned', 'boolean', { ...optional, default: false }),
       select('分類', 'category', site.categories),
       values('標籤', 'tags'),
     ]),

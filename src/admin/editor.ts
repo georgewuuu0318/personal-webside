@@ -1,4 +1,5 @@
-import { resolveEditorMedia } from '../config/media.mjs';
+import { resolveEditorMedia, resolveWidgetMedia } from '../config/media.mjs';
+import { registerTraditionalChinese } from './locale';
 import { categoryConflicts, categoryError } from '../config/categories.mjs';
 import styles from '../styles/blocks.css?raw';
 import imageStyles from '../styles/images.css?raw';
@@ -7,6 +8,16 @@ import { renderBlocks } from '../config/blocks';
 
 const globals = window as any;
 const { CMS, h, PORTFOLIO_CONFIG: config } = globals;
+
+registerTraditionalChinese(CMS);
+const imageWidget = CMS.getWidget('image');
+function DraftImageControl(props: any) {
+  const mediaFiles = props.entry?.get('mediaFiles')?.toJS() ?? [];
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  const getAsset = (value: string, field: unknown) => resolveWidgetMedia(value, field, props.getAsset, mediaFiles, base);
+  return h(imageWidget.control, { ...props, getAsset });
+}
+CMS.registerWidget('image', DraftImageControl, imageWidget.preview, imageWidget.schema);
 
 function preview({ entry, getAsset, widgetFor }: any) {
   const data = entry.get('data').toJS();
