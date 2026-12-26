@@ -86,7 +86,9 @@ export const config = {
   locale: 'zh_Hant',
   backend: { name: 'proxy', proxy_url: 'http://127.0.0.1:8081/api/v1' },
   media_folder: 'content/media',
-  public_folder: '/images',
+  // Keep CMS image URLs under the deployed Pages project path. The media
+  // resolver still accepts legacy `/images/...` values saved by earlier CMS builds.
+  public_folder: import.meta.env.BASE_URL.replace(/\/$/, '') + '/images',
   collections: [
     collection('pages', '自訂頁面'),
     collection('works', '作品', [
