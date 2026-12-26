@@ -38,6 +38,16 @@ export function withMediaBase(value, base = '') {
   return value.startsWith(mediaPrefix) || (base && value.startsWith(base + mediaPrefix)) ? '' : value;
 }
 
+export function resolveEditorMedia(value, { base = '', mediaFiles = [], getAsset = () => null } = {}) {
+  const reference = mediaPath(value, base);
+  if (!reference) return value;
+  const file = mediaFiles.find((item) => item.path === 'content/media/' + reference.file);
+  const candidate = file?.url || file?.displayURL || getAsset(reference.url) || getAsset(value);
+  const resolved = candidate == null ? '' : String(candidate);
+  if (resolved && resolved !== value && resolved !== reference.url) return resolved;
+  return withMediaBase(value, base);
+}
+
 export function portfolioMarkdown({ base }) {
   return (tree) => {
     function visit(node) {

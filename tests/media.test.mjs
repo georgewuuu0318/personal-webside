@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { mediaPath, mediaRoute, mediaSource, portfolioMarkdown, withMediaBase } from '../src/config/media.mjs';
+import { mediaPath, mediaRoute, mediaSource, portfolioMarkdown, resolveEditorMedia, withMediaBase } from '../src/config/media.mjs';
 
 test('normalizes local filenames and keeps decoded disk paths distinct from browser URLs', () => {
   const path = '/images/測試 圖%23%3F%25.gif';
@@ -30,6 +30,28 @@ test('rewrites Markdown-rendered image and download attributes', () => {
   portfolioMarkdown({ base: '/site' })({ children: [image, { children: [download] }] });
   assert.equal(image.properties.src, '/site/images/a%20b.png');
   assert.equal(download.properties.href, '/site/images/report.pdf');
+});
+
+test('resolves uploaded, reopened, replaced, and legacy cover images in CMS previews', () => {
+  const base = '/personal-webside';
+  const value = '/personal-webside/images/img_1531.jpeg';
+  const uploaded = [{ path: 'content/media/img_1531.jpeg', displayURL: 'blob:uploaded-cover' }];
+  assert.equal(resolveEditorMedia(value, { base, mediaFiles: uploaded }), 'blob:uploaded-cover');
+
+  // A reopened entry can expose the saved asset URL instead of the upload blob.
+  const reopened = [{ path: 'content/media/img_1531.jpeg', url: 'blob:reopened-cover' }];
+  assert.equal(resolveEditorMedia(value, { base, mediaFiles: reopened }), 'blob:reopened-cover');
+
+  // Replacing the cover keeps the editor bound to the new media file.
+  const replacement = [{ path: 'content/media/new-cover.jpeg', displayURL: 'blob:replacement-cover' }];
+  assert.equal(resolveEditorMedia('/images/new-cover.jpeg', { base, mediaFiles: replacement }), 'blob:replacement-cover');
+
+  // Previously saved `/images/...` paths remain readable on Pages subpaths.
+  assert.equal(resolveEditorMedia('/images/img_1531.jpeg', { base }), `${base}/images/img_1531.jpeg`);
+  assert.equal(resolveEditorMedia(value, { base, getAsset: () => value }), value);
+  assert.equal(withMediaBase(withMediaBase('/images/img_1531.jpeg', base), base), value);
+  assert.equal(resolveEditorMedia(value, { base, getAsset: () => '/images/img_1531.jpeg' }), value);
+  assert.equal(resolveEditorMedia('/images/img_1531.jpeg'), '/images/img_1531.jpeg');
 });
 
 test('keeps supported video providers, localized upload paths, and download semantics', async () => {

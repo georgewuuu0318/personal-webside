@@ -1,4 +1,4 @@
-import { mediaPath, withMediaBase } from '../config/media.mjs';
+import { resolveEditorMedia } from '../config/media.mjs';
 import { categoryConflicts, categoryError } from '../config/categories.mjs';
 import styles from '../styles/blocks.css?raw';
 import { renderBlocks } from '../config/blocks';
@@ -9,17 +9,10 @@ const { CMS, h, PORTFOLIO_CONFIG: config } = globals;
 function preview({ entry, getAsset, widgetFor }: any) {
   const data = entry.get('data').toJS();
   const mediaFiles: { path: string; url?: string; displayURL?: string }[] = entry.get('mediaFiles')?.toJS() ?? [];
-  const prefix = 'content/media/';
-  const mediaPaths = new Map(mediaFiles.filter((file) => file.path.startsWith(prefix)).map((file) => [file.path.slice(prefix.length), file]));
   const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  const resolveAsset = (path: string) => resolveEditorMedia(path, { base, mediaFiles, getAsset });
   const html = renderBlocks(data.blocks ?? data.homeBlocks, {
-    asset: (path) => {
-      const reference = mediaPath(path, base);
-      const file = reference ? mediaPaths.get(reference.file) : undefined;
-      const resolved = file?.url || file?.displayURL || String(getAsset(reference?.url ?? path) ?? '');
-      if (resolved && resolved !== path && resolved !== reference?.url) return resolved;
-      return withMediaBase(path, base);
-    },
+    asset: resolveAsset,
   });
   const homeTiles = Array.isArray(data.home) ? data.home.filter(({ visible }: any) => visible !== false) : [];
   return h('div', { className: 'editor-preview' },
@@ -31,6 +24,7 @@ function preview({ entry, getAsset, widgetFor }: any) {
     h('article', { className: 'preview-page' },
       h('h1', null, data.title ?? data.name),
       data.description ? h('p', null, data.description) : null,
+      data.cover ? h('img', { className: 'entry-cover', src: resolveAsset(data.cover), alt: data.coverAlt ?? '', loading: 'lazy' }) : null,
       homeTiles.length ? h('div', { className: 'preview-tiles' }, homeTiles.map(({ title, label }: any, index: number) =>
         h('section', { key: index }, h('small', null, label), h('h2', null, title)))) : null,
       h('div', { className: 'block-grid' },
