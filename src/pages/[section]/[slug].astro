@@ -4,6 +4,7 @@ import Blocks from '../../components/Blocks.astro';
 import type { Block } from '../../config/blocks';
 import Base from '../../layouts/Base.astro';
 import { asset, displayDate, href } from '../../config/content';
+import { coverClasses } from '../../config/images.mjs';
 
 interface Metadata {
   title: string;
@@ -13,6 +14,10 @@ interface Metadata {
   blocks?: Block[];
   cover?: string;
   coverAlt?: string;
+  coverDesktopWidth?: string;
+  coverMobileWidth?: string;
+  coverAlign?: string;
+  coverFit?: string;
 }
 
 export function getStaticPaths() {
@@ -36,7 +41,7 @@ const { title, description, date, blocks, cover, coverAlt } = entry.frontmatter;
       {description && <p>{description}</p>}
       {displayDate(date) && <time datetime={displayDate(date)}>{displayDate(date)}</time>}
     </header>
-    {cover && <img class="entry-cover" src={asset(cover)} alt={coverAlt || ''} decoding="async" />}
+    {cover && <div class="cover-region"><div class={coverClasses(entry.frontmatter)}><img src={asset(cover)} alt={coverAlt || ''} decoding="async" /></div></div>}
     <Blocks blocks={blocks} />
     <div class="page-panel prose entry-body"><Content /></div>
   </article>

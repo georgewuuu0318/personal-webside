@@ -19,7 +19,6 @@
 .block-image.ratio-image-wide { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
 .block-image.ratio-text-wide { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
 .block-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 9px; }
-.block-gallery img { height: 100%; object-fit: cover; }
 .content-block table { width: 100%; border-collapse: collapse; }
 .content-block th, .content-block td { text-align: start; padding: 5px 8px; border-bottom: 1px solid var(--edge, #dcdfe5); }
 .block-scroll, .content-block pre { overflow: auto; }

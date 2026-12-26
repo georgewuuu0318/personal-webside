@@ -1,3 +1,5 @@
+import { blockImageClasses } from './images.mjs';
+
 export type Block = {
   type: string;
   title?: string;
@@ -19,6 +21,10 @@ export type Block = {
   tone?: string;
   size?: string;
   ratio?: string;
+  imageDesktopWidth?: string;
+  imageMobileWidth?: string;
+  imageAlign?: string;
+  imageFit?: string;
 };
 
 type Context = {
@@ -49,6 +55,11 @@ function media(path: string | undefined, context: Context) {
 function image(path: string | undefined, alt: string | undefined, context: Context) {
   const source = media(path, context);
   return source ? '<img src="' + source + '" alt="' + escapeHtml(alt) + '" loading="lazy" decoding="async">' : '';
+}
+
+function sizedImage(path: string | undefined, alt: string | undefined, context: Context, block: Block) {
+  const element = image(path, alt, context);
+  return element ? '<div class="' + blockImageClasses(block) + '">' + element + '</div>' : '';
 }
 
 function video(value: string | undefined, title: string) {
@@ -88,9 +99,9 @@ function renderBlock(block: Block, context: Context) {
     case 'image': {
       const size = choice(block.size, ['large', 'medium', 'small']);
       const ratio = choice(block.ratio, ['equal', 'image-wide', 'text-wide']);
-      return heading + '<figure class="block-image size-' + size + ' ratio-' + ratio + (text ? ' with-caption' : '') + '">' + image(block.image, block.alt, context) + (text ? '<figcaption>' + paragraph + '</figcaption>' : '') + '</figure>';
+      return heading + '<figure class="block-image size-' + size + ' ratio-' + ratio + (text ? ' with-caption' : '') + '">' + sizedImage(block.image, block.alt, context, block) + (text ? '<figcaption>' + paragraph + '</figcaption>' : '') + '</figure>';
     }
-    case 'gallery': return heading + '<div class="block-gallery">' + (block.items ?? []).map((item) => image(item.image, item.alt, context)).join('') + '</div>';
+    case 'gallery': return heading + '<div class="block-gallery">' + (block.items ?? []).map((item) => sizedImage(item.image, item.alt, context, block)).join('') + '</div>';
     case 'video': {
       const source = /\.mp4(?:[?#].*)?$/i.test(block.file ?? '') ? media(block.file, context) : '';
       const label = title || '影片';

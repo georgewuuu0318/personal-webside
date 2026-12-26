@@ -161,9 +161,8 @@ nav a[aria-current] { font-weight: 750; text-decoration: underline; text-underli
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important }
 }
 
-.entry-cover { max-height: 510px; width: 100%; object-fit: cover; border-radius: 22px; margin-bottom: 18px; }
 .entry-body:empty { display: none; }
 .block-grid + .entry-body { margin-top: 18px; }
 
-.entry-thumb { flex: none; width: min(22%, 105px); aspect-ratio: 4 / 3; object-fit: cover; border-radius: 9px; }
+.entry-thumb { flex: none; width: min(22%, 105px); aspect-ratio: 4 / 3; object-fit: contain; border-radius: 9px; }
 .entry-list a > div { flex: 1; min-width: 0; }

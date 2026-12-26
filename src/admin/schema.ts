@@ -14,6 +14,7 @@ const labels: Record<string, string> = {
   start: '靠前', center: '置中', end: '靠後',
   plain: '一般', neutral: '中性色', brand: '品牌色',
   small: '小', medium: '中', large: '大',
+  'three-quarters': '四分之三', contain: '完整顯示', cover: '填滿並裁切',
   equal: '各半', 'image-wide': '圖片較寬', 'text-wide': '文字較寬',
   system: '跟隨系統', light: '淺色', dark: '深色', serif: '襯線', mono: '等寬',
   home: '首頁', about: '關於我', works: '作品與成果', journal: '探索與紀錄', cv: '個人履歷',
@@ -37,6 +38,12 @@ const imageSizing = [
   select('圖片顯示大小', 'size', ['small', 'medium', 'large'], 'large'),
   select('圖文比例', 'ratio', ['equal', 'image-wide', 'text-wide'], 'equal'),
 ];
+const imagePresentation = (prefix: 'image' | 'cover') => [
+  select('桌面圖片寬度', prefix + 'DesktopWidth', ['full', 'three-quarters', 'half', 'third'], 'full'),
+  select('手機圖片寬度', prefix + 'MobileWidth', ['full', 'three-quarters', 'half', 'third'], 'full'),
+  select('圖片對齊', prefix === 'cover' ? 'coverAlign' : 'imageAlign', ['center', 'start', 'end'], 'center'),
+  select('圖片顯示方式', prefix === 'cover' ? 'coverFit' : 'imageFit', ['contain', 'cover'], 'contain'),
+];
 
 const type = (label: string, name: string, fields: Options[]) =>
   field(label, name, 'object', { fields: [...fields, ...layout] });
@@ -45,8 +52,8 @@ const blocks = field('內容區塊', 'blocks', 'list', {
   types: [
     type('文字', 'text', [heading, text]),
     type('引用', 'quote', [text, field('來源', 'credit', 'string', optional)]),
-    type('圖片或圖文', 'image', [heading, image(), alt(), field('說明', 'text', 'text', optional), ...imageSizing]),
-    type('相簿', 'gallery', [heading, list('圖片', 'items', [image(), alt()])]),
+    type('圖片或圖文', 'image', [heading, image(), alt(), field('說明', 'text', 'text', optional), ...imageSizing, ...imagePresentation('image')]),
+    type('相簿', 'gallery', [heading, list('圖片', 'items', [image(), alt()]), ...imagePresentation('image')]),
     type('影片', 'video', [heading,
       field('YouTube、Vimeo 或 MP4 網址', 'url', 'string', optional),
       field('上傳 MP4', 'file', 'file', { ...optional, hint: '可上傳 MP4 或填寫網址。若兩者都有，使用上傳的影片。' }),
@@ -95,6 +102,7 @@ export const config = {
       field('日期（YYYY-MM-DD）', 'date', 'string', optional),
       field('封面', 'cover', 'image', optional),
       field('封面替代文字', 'coverAlt', 'string', optional),
+      ...imagePresentation('cover'),
       field('置頂', 'pinned', 'boolean', { default: false }),
       select('分類', 'category', site.categories),
       values('標籤', 'tags'),
