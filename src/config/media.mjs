@@ -48,6 +48,15 @@ export function resolveEditorMedia(value, { base = '', mediaFiles = [], getAsset
   return withMediaBase(value, base);
 }
 
+// Decap treats leading slashes as public URLs. Resolve local image fields by
+// repository filename so unpublished assets can be loaded from the draft.
+export function resolveWidgetMedia(value, field, getAsset, mediaFiles = [], base = '') {
+  const reference = mediaPath(value, base);
+  if (!reference) return getAsset(value, field);
+  const file = mediaFiles.find((item) => item.path === 'content/media/' + reference.file);
+  return file?.url || file?.displayURL || getAsset(reference.file, field);
+}
+
 export function portfolioMarkdown({ base }) {
   return (tree) => {
     function visit(node) {

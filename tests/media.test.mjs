@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { mediaPath, mediaRoute, mediaSource, portfolioMarkdown, resolveEditorMedia, withMediaBase } from '../src/config/media.mjs';
+import { mediaPath, mediaRoute, mediaSource, portfolioMarkdown, resolveEditorMedia, resolveWidgetMedia, withMediaBase } from '../src/config/media.mjs';
 
 test('normalizes local filenames and keeps decoded disk paths distinct from browser URLs', () => {
   const path = '/images/測試 圖%23%3F%25.gif';
@@ -52,6 +52,19 @@ test('resolves uploaded, reopened, replaced, and legacy cover images in CMS prev
   assert.equal(withMediaBase(withMediaBase('/images/img_1531.jpeg', base), base), value);
   assert.equal(resolveEditorMedia(value, { base, getAsset: () => '/images/img_1531.jpeg' }), value);
   assert.equal(resolveEditorMedia('/images/img_1531.jpeg'), '/images/img_1531.jpeg');
+});
+
+test('resolves image controls from draft media and repository paths', () => {
+  const base = '/personal-webside';
+  const field = { name: 'cover' };
+  const calls = [];
+  const getAsset = (path, target) => { calls.push([path, target]); return 'blob:repository'; };
+  const files = [{ path: 'content/media/test cover.png', url: 'blob:draft' }];
+  assert.equal(resolveWidgetMedia('/images/test%20cover.png', field, getAsset, files, base), 'blob:draft');
+  assert.equal(resolveWidgetMedia(base + '/images/replacement.png', field, getAsset, files, base), 'blob:repository');
+  assert.deepEqual(calls, [['replacement.png', field]]);
+  assert.equal(resolveWidgetMedia('https://example.com/photo.png', field, getAsset, files, base), 'blob:repository');
+  assert.deepEqual(calls[1], ['https://example.com/photo.png', field]);
 });
 
 test('keeps supported video providers, localized upload paths, and download semantics', async () => {
