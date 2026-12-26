@@ -4,7 +4,7 @@ description: Synthetic media validation only.
 published: true
 blocks:
   - type: image
-    image: /images/v055-media-lifecycle-20261227-b.png
-    alt: Synthetic B
+    image: /images/v055-media-lifecycle-20261227-a.png
+    alt: Synthetic A
 ---
-![Synthetic A](/images/v055-media-lifecycle-20261227-a.png)
+![Synthetic B](/images/v055-media-lifecycle-20261227-b.png)
