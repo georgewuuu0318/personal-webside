@@ -1,3 +1,4 @@
+import { withMediaBase } from './media.mjs';
 import settings from './site.json';
 import { categoryConflicts, categoryError } from './categories.mjs';
 
@@ -51,5 +52,7 @@ export function href(path = '') {
 export function asset(path: string) {
   if (/^(https?:\/\/)/i.test(path)) return path;
   if (/^[a-z][a-z0-9+.-]*:|^\/\//i.test(path)) return '';
-  return import.meta.env.BASE_URL.replace(/\/$/, '') + '/' + path.replace(/^\/+/, '');
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  if (path.startsWith('/images/') || (base && path.startsWith(base + '/images/'))) return withMediaBase(path, base);
+  return base + '/' + path.replace(/^\/+/, '');
 }

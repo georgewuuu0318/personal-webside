@@ -37,9 +37,18 @@ ${list}{
 }`],
 ];
 
-if (code.includes('const portfolioKeyboardOrder=')) process.exit(0);
-for (const [original, updated] of replacements) {
+if (!code.includes('const portfolioKeyboardOrder=')) for (const [original, updated] of replacements) {
   if (code.split(original).length !== 2) throw new Error('Decap bundle does not match the pinned accessibility patch.');
   code = code.replace(original, () => updated);
 }
+const originalMedia = 'function d_(e,t,n,r,i){if(kh(r))return r;const o=c_(e,t,n,i);return(0,yr().join)(o,Ch(r))}';
+const updatedMedia = 'function d_(e,t,n,r,i){if(kh(r))return r;const o=c_(e,t,n,i);let file=Ch(r);if(r.startsWith("/images/"))try{const decoded=decodeURIComponent(file);if(decoded&&!/[\\/]/.test(decoded))file=decoded}catch{}return(0,yr().join)(o,file)}';
+const originalPublicPath = '(a,a_(n)):(0,yr().join)(a,a_(n))}function h_';
+const updatedPublicPath = '(a,a_(n)):(0,yr().join)(a,a==="/images"?encodeURIComponent(a_(n)):a_(n))}function h_';
+for (const [original, updated] of [[originalMedia, updatedMedia], [originalPublicPath, updatedPublicPath]]) {
+  if (code.includes(updated)) continue;
+  if (code.split(original).length !== 2) throw new Error('Decap bundle does not match the pinned media patch.');
+  code = code.replace(original, () => updated);
+}
+
 writeFileSync(bundle, code);
