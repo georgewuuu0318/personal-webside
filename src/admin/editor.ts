@@ -1,4 +1,5 @@
 import { resolveEditorMedia, resolveWidgetMedia } from '../config/media.mjs';
+import { previewMarkdownImages } from '../config/markdown-preview.mjs';
 import { registerTraditionalChinese } from './locale';
 import { categoryConflicts, categoryError } from '../config/categories.mjs';
 import styles from '../styles/blocks.css?raw';
@@ -27,6 +28,11 @@ function preview({ entry, getAsset, widgetFor }: any) {
   const html = renderBlocks(data.blocks ?? data.homeBlocks, {
     asset: resolveAsset,
   });
+  const bodyWidget = data.body ? widgetFor('body') : null;
+  const bodyPreview = bodyWidget ? h(bodyWidget.type, {
+    ...bodyWidget.props,
+    value: previewMarkdownImages(data.body, resolveAsset),
+  }) : null;
   const homeTiles = Array.isArray(data.home) ? data.home.filter(({ visible }: any) => visible !== false) : [];
   return h('div', { className: 'editor-preview' },
     h('fieldset', { className: 'preview-device' },
@@ -43,7 +49,7 @@ function preview({ entry, getAsset, widgetFor }: any) {
         h('section', { key: index }, h('small', null, label), h('h2', null, title)))) : null,
       h('div', { className: 'block-grid' },
         h('div', { className: 'block-grid-inner', dangerouslySetInnerHTML: { __html: html } })),
-      data.body ? widgetFor('body') : null,
+      bodyPreview,
     ),
   );
 }
