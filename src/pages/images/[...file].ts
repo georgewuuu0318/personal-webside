@@ -2,6 +2,7 @@ import { readFile, realpath } from 'node:fs/promises';
 import { resolve, sep } from 'node:path';
 import type { APIRoute, MarkdownInstance } from 'astro';
 import site from '../../config/site';
+import { mediaPath, mediaRoute, mediaSource } from '../../config/media.mjs';
 
 const types: Record<string, string> = {
   png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif',
@@ -9,15 +10,12 @@ const types: Record<string, string> = {
   zip: 'application/zip', csv: 'text/csv', txt: 'text/plain',
 };
 
-function collect(value: unknown, paths: Set<string>) {
+function collect(value: unknown, paths: Set<string>, rendered = false) {
   if (typeof value === 'string') {
-    for (const match of value.matchAll(/(?:^|[\s("'=])\/images\/([^\s"'<>()[\]?#]+)/g)) {
-      const raw = match[1];
-      try {
-        const file = decodeURIComponent(raw);
-        if (Object.hasOwn(types, file.split('.').at(-1)?.toLowerCase() ?? '') && file.split('/').every((part) => part && part !== '.' && part !== '..' && !/[\\\u0000-\u001f]/.test(part))) paths.add(file);
-      } catch {}
-    }
+    const reference = mediaPath(value, import.meta.env.BASE_URL.replace(/\/$/, ''));
+    if (!reference) return;
+    const file = rendered ? mediaSource(reference.file) : reference.file;
+    if (Object.hasOwn(types, file.split('.').at(-1)?.toLowerCase() ?? '')) paths.add(file);
   } else if (Array.isArray(value)) {
     for (const item of value) collect(item, paths);
   } else if (value && typeof value === 'object' && !('visible' in value && value.visible === false)) {
@@ -25,7 +23,7 @@ function collect(value: unknown, paths: Set<string>) {
   }
 }
 
-export function getStaticPaths() {
+export async function getStaticPaths() {
   const paths = new Set<string>();
   collect(site.homeBlocks, paths);
   collect(site.cv.pdf, paths);
@@ -33,14 +31,16 @@ export function getStaticPaths() {
   for (const entry of Object.values(entries)) {
     if (entry.frontmatter.published !== true) continue;
     collect(entry.frontmatter, paths);
-    collect(entry.rawContent(), paths);
+    for (const [, url] of (await entry.compiledContent()).matchAll(/\s(?:src|href)="([^"]+)"/g)) {
+      collect(url.replace(/&amp;/g, '&'), paths, true);
+    }
   }
-  return [...paths].map((file) => ({ params: { file } }));
+  return [...paths].map((file) => ({ params: { file: mediaRoute(file) }, props: { file } }));
 }
 
-export const GET: APIRoute = async ({ params }) => {
+export const GET: APIRoute = async ({ props }) => {
   const root = resolve('content/media');
-  const file = params.file ?? '';
+  const file = typeof props.file === 'string' ? props.file : '';
   const target = resolve(root, file);
   if (target !== root && target.startsWith(root + sep)) {
     try {

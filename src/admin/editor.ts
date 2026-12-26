@@ -1,3 +1,4 @@
+import { mediaPath, withMediaBase } from '../config/media.mjs';
 import { categoryConflicts, categoryError } from '../config/categories.mjs';
 import styles from '../styles/blocks.css?raw';
 import { renderBlocks } from '../config/blocks';
@@ -8,13 +9,16 @@ const { CMS, h, PORTFOLIO_CONFIG: config } = globals;
 function preview({ entry, getAsset, widgetFor }: any) {
   const data = entry.get('data').toJS();
   const mediaFiles: { path: string; url?: string; displayURL?: string }[] = entry.get('mediaFiles')?.toJS() ?? [];
-  const mediaPaths = new Map(mediaFiles.map((file) => ['/' + file.path.replace(/^content\/media\//, 'images/'), file]));
+  const prefix = 'content/media/';
+  const mediaPaths = new Map(mediaFiles.filter((file) => file.path.startsWith(prefix)).map((file) => [file.path.slice(prefix.length), file]));
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   const html = renderBlocks(data.blocks ?? data.homeBlocks, {
     asset: (path) => {
-      const file = mediaPaths.get(path);
-      const resolved = file?.url || file?.displayURL || String(getAsset(path) ?? '');
-      if (resolved && resolved !== path) return resolved;
-      return path.startsWith('/images/') ? import.meta.env.BASE_URL.replace(/\/$/, '') + path : path;
+      const reference = mediaPath(path, base);
+      const file = reference ? mediaPaths.get(reference.file) : undefined;
+      const resolved = file?.url || file?.displayURL || String(getAsset(reference?.url ?? path) ?? '');
+      if (resolved && resolved !== path && resolved !== reference?.url) return resolved;
+      return withMediaBase(path, base);
     },
   });
   const homeTiles = Array.isArray(data.home) ? data.home.filter(({ visible }: any) => visible !== false) : [];
@@ -59,7 +63,7 @@ CMS.registerPreviewStyle(styles + `
   .preview-device label { display:inline-block; margin-right:12px; }
   .preview-page { box-sizing:border-box; margin:auto; overflow-wrap:anywhere; }
   .preview-page > h1 { margin-block:.4em; }
-  .preview-device:has([value=desktop]:checked) + .preview-page { width:100%; min-width:640px; }
+  .preview-device:has([value=desktop]:checked) + .preview-page { width:640px; min-width:100%; }
   .preview-device:has([value=mobile]:checked) + .preview-page { max-width:390px; }
   .preview-tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr)); gap:8px; margin-bottom:16px; }
   .preview-tiles section,.appearance-sample,.appearance-sample div { margin:0 0 10px; padding:12px; border-radius:12px; }

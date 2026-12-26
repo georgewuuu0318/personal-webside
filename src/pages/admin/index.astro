@@ -20,6 +20,7 @@ const adminUrl = asset('/admin/decap-cms.js');
 <!doctype html>
 <html lang="zh-Hant">
 <head>
+  <link rel="icon" type="image/svg+xml" href={asset('/favicon.svg')} />
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width" />
   <meta name="robots" content="noindex, nofollow" />
@@ -27,6 +28,16 @@ const adminUrl = asset('/admin/decap-cms.js');
   <style is:global>
   .portfolio-order-announcement { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
   .release-tools { position: fixed; z-index: 20; bottom: 12px; right: 12px; padding: 7px 12px; background: #193b50; color: white; border-radius: 7px; font: 14px/1.5 system-ui; }
+  /* Decap 3.18 editor and toolbar have an 800px intrinsic minimum. */
+  @media (max-width: 800px) {
+    #nc-root [class*="-EditorContainer"],
+    #nc-root [class*="-ToolbarContainer"] { min-width: 0; }
+    #nc-root [class*="-ToolbarContainer"] { flex-wrap: wrap; height: auto; }
+    #nc-root .SplitPane.vertical { flex-direction: column !important; min-width: 0; }
+    #nc-root .SplitPane.vertical > .Pane { flex: 1 1 50% !important; width: 100% !important; min-width: 0; }
+    #nc-root .SplitPane.vertical > .Pane2 { min-height: 280px; }
+    #nc-root .SplitPane.vertical > .Resizer { display: none; }
+  }
   </style>
 </head>
 <body>

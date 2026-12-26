@@ -25,14 +25,15 @@ jobs:
           node-version: 24
       - run: npm install --global pnpm@11.25.0
       - run: pnpm install --frozen-lockfile
+      - run: pnpm test
       - uses: actions/configure-pages@v5
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         id: pages
       - run: pnpm build
         env:
           ASTRO_TELEMETRY_DISABLED: '1'
-          PORTFOLIO_SITE: ${{ steps.pages.outputs.origin }}
-          PORTFOLIO_BASE: ${{ steps.pages.outputs.base_path }}
+          PORTFOLIO_SITE: ${{ steps.pages.outputs.origin || format('https://{0}.github.io', github.repository_owner) }}
+          PORTFOLIO_BASE: ${{ steps.pages.outputs.origin && steps.pages.outputs.base_path || (!steps.pages.outputs.origin && github.event.repository.name != format('{0}.github.io', github.repository_owner) && format('/{0}', github.event.repository.name)) || '/' }}
           PORTFOLIO_REPO: ${{ github.repository }}
           PORTFOLIO_OAUTH_URL: ${{ vars.PORTFOLIO_OAUTH_URL }}
           PORTFOLIO_COMMIT: ${{ github.sha }}
