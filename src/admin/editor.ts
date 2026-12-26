@@ -1,6 +1,8 @@
 import { resolveEditorMedia } from '../config/media.mjs';
 import { categoryConflicts, categoryError } from '../config/categories.mjs';
 import styles from '../styles/blocks.css?raw';
+import imageStyles from '../styles/images.css?raw';
+import { coverClasses } from '../config/images.mjs';
 import { renderBlocks } from '../config/blocks';
 
 const globals = window as any;
@@ -24,7 +26,8 @@ function preview({ entry, getAsset, widgetFor }: any) {
     h('article', { className: 'preview-page' },
       h('h1', null, data.title ?? data.name),
       data.description ? h('p', null, data.description) : null,
-      data.cover ? h('img', { className: 'entry-cover', src: resolveAsset(data.cover), alt: data.coverAlt ?? '', loading: 'lazy' }) : null,
+      data.cover ? h('div', { className: 'cover-region' }, h('div', { className: coverClasses(data) },
+        h('img', { src: resolveAsset(data.cover), alt: data.coverAlt ?? '', loading: 'lazy' }))) : null,
       homeTiles.length ? h('div', { className: 'preview-tiles' }, homeTiles.map(({ title, label }: any, index: number) =>
         h('section', { key: index }, h('small', null, label), h('h2', null, title)))) : null,
       h('div', { className: 'block-grid' },
@@ -50,14 +53,15 @@ function appearance({ entry }: any) {
   return h('div', { className: 'editor-preview' }, ['light', 'dark'].map(sample));
 }
 
-CMS.registerPreviewStyle(styles + `
+CMS.registerPreviewStyle(styles + imageStyles + `
   body { margin:0; font: 16px/1.6 system-ui,sans-serif; color:#1d1d1f; background:#f5f5f7; }
-  .editor-preview { padding:16px; }
+  .editor-preview { box-sizing:border-box; padding:16px; min-width:0; max-width:100%; }
   .preview-device { border:1px solid #dcdfe5; margin-bottom:16px; border-radius:12px; }
   .preview-device label { display:inline-block; margin-right:12px; }
-  .preview-page { box-sizing:border-box; margin:auto; overflow-wrap:anywhere; }
+  .preview-page { box-sizing:border-box; width:100%; max-width:100%; min-width:0; margin:auto; overflow-wrap:anywhere; }
   .preview-page > h1 { margin-block:.4em; }
-  .preview-device:has([value=desktop]:checked) + .preview-page { width:640px; min-width:100%; }
+  .preview-device:has([value=desktop]:checked) + .preview-page .responsive-image { width:var(--image-desktop-width); --image-height:400px; }
+  .preview-device:has([value=mobile]:checked) + .preview-page .responsive-image { width:var(--image-mobile-width); --image-height:240px; }
   .preview-device:has([value=mobile]:checked) + .preview-page { max-width:390px; }
   .preview-tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr)); gap:8px; margin-bottom:16px; }
   .preview-tiles section,.appearance-sample,.appearance-sample div { margin:0 0 10px; padding:12px; border-radius:12px; }
